@@ -1,0 +1,1299 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+    min-height: 100%;
+    min-height: 100dvh;
+}
+
+html {
+    background-color: #04000a;
+    background-image: radial-gradient(
+        circle farthest-corner at -100% -100%,
+        #fabc34 40%,
+        #a46afb 70%
+    );
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    background-size: cover;
+    overscroll-behavior-y: none;
+}
+
+body {
+    margin: 0;
+    color: var(--color-text-muted);
+    background-color: transparent;
+}
+
+#root {
+    background-color: transparent;
+}
+
+html.app-theme-dark,
+body.app-theme-dark,
+html.app-theme-dark #root {
+    background-color: #04000a;
+    background-image: radial-gradient(
+        circle farthest-corner at -140% 0%,
+        #a46afb 0%,
+        #04000a 90%
+    );
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+html.app-theme-light,
+body.app-theme-light,
+html.app-theme-light #root {
+    background-color: #a46afb;
+    background-image: radial-gradient(
+        circle farthest-corner at -100% -100%,
+        #fabc34 40%,
+        #a46afb 70%
+    );
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+/* MAKE INPUT FIELD A SINGLE BOTTOM LINE*/
+.inputField {
+    color: var(--color-text);
+    border-bottom: 1px solid var(--color-border);
+    padding: 0.5rem;
+    outline: 0;
+    background-color: transparent;
+    transition:
+        border-color 0.3s ease,
+        color 0.3s ease;
+}
+
+.inputField::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.85;
+}
+
+.inputField:focus {
+    color: var(--color-text);
+    border-bottom-color: var(--color-action);
+}
+.inputField.invalid,
+.inputField.invalid:focus {
+    border-bottom-color: #ef4444;
+    animation: input-shake 0.3s ease;
+}
+
+@keyframes input-shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-4px);
+    }
+    75% {
+        transform: translateX(4px);
+    }
+}
+
+.form-message {
+    min-height: 1.25rem;
+    margin: 0.4rem 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.form-message.error {
+    color: #ef4444;
+}
+
+/*======================================================== */
+/*======================================================== */
+/*========================THEME=========================== */
+/*======================================================== */
+/*======================================================== */
+
+.gradientbg {
+    padding: 1%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    color: var(--color-text);
+    transition:
+        background-image 0.3s ease,
+        color 0.3s ease;
+}
+
+/* DARK THEME */
+.gradientbg.dark {
+    --color-bg: #04000a;
+    --color-primary: #a46afb;
+    --color-secondary: #8c6fbe;
+    --color-accent: #fabc34;
+    --color-action: #fabc34;
+    --color-text: #ebe0fe;
+    --color-text-muted: #8f8b8b;
+    --color-surface: rgba(4, 0, 10, 0.2);
+    --color-surface-strong: rgba(4, 0, 10, 0.3);
+    --color-surface-hover: rgba(235, 224, 254, 0.1);
+    --color-border: rgba(235, 224, 254, 0.16);
+    --color-list-surface: rgba(235, 224, 254, 0.08);
+    --color-input-bg: rgba(243, 244, 246, 0.92);
+    --color-input-text: #04000a;
+
+    background-image: radial-gradient(
+        circle farthest-corner at -140% 0%,
+        var(--color-primary) 0%,
+        var(--color-bg) 90%
+    );
+}
+
+/* LIGHT THEME */
+.gradientbg.light {
+    --color-bg: #04000a;
+    --color-primary: #a46afb;
+    --color-secondary: #8c6fbe;
+    --color-accent: #fabc34;
+    --color-action: #4f258c;
+    --color-text: #20102d;
+    --color-text-muted: #62536d;
+    --color-surface: rgba(255, 255, 255, 0.54);
+    --color-surface-strong: rgba(255, 255, 255, 0.72);
+    --color-surface-hover: rgba(79, 37, 140, 0.12);
+    --color-border: rgba(32, 16, 45, 0.14);
+    --color-list-surface: rgba(255, 255, 255, 0.42);
+    --color-input-bg: rgba(255, 255, 255, 0.72);
+    --color-input-text: #20102d;
+    background-image: radial-gradient(
+        circle farthest-corner at -100% -100%,
+        var(--color-accent) 40%,
+        var(--color-primary) 70%
+    );
+}
+
+/*========================THEME========================= */
+/*========================BUTTON======================== */
+.theme-toggle {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    color: var(--color-text);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 240, 255, 0.92) 100%);
+    box-shadow: 0 4px 15px rgba(74, 48, 106, 0.14);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    overflow: hidden;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 24px var(--color-surface-hover);
+}
+
+.theme-toggle:active {
+    transform: scale(0.7);
+}
+
+/* Sun and moon sit on top of each other; one spins/shrinks out as the other spins in */
+.theme-icon {
+    position: absolute;
+    transition:
+        transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.3s ease;
+}
+
+.theme-icon-sun {
+    color: #f59e0b;
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+}
+
+.theme-icon-moon {
+    color: #ebe0fe;
+    transform: rotate(90deg) scale(0);
+    opacity: 0;
+}
+
+.theme-toggle.dark .theme-icon-sun {
+    transform: rotate(-90deg) scale(0);
+    opacity: 0;
+}
+
+.theme-toggle.dark .theme-icon-moon {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+}
+
+/* Circular reveal (View Transitions API): the new theme grows out of the toggle.
+   The clip-path animation itself is started from ThemeButton.tsx */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+    z-index: 1;
+}
+
+/* Stop element-level color transitions fighting the reveal */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition: none !important;
+}
+
+/* Dark mode button colors */
+.theme-toggle.dark {
+    background: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%);
+    border-color: rgba(235, 224, 254, 0.16);
+    box-shadow: 0 4px 15px rgba(30, 58, 138, 0.4);
+}
+
+.theme-toggle.dark:hover {
+    box-shadow: 0 6px 20px var(--color-action);
+}
+
+/*======================================================== */
+/*========================NAVBAR========================== */
+/*======================================================== */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    margin-right: 10%;
+    margin-left: 10%;
+    margin-bottom: 2rem;
+    padding: 0.4rem;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    background-color: var(--color-surface);
+    backdrop-filter: blur(14px);
+}
+
+.nav-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.nav-buttons button {
+    width: auto;
+    height: auto;
+    margin: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 5px;
+    background-color: transparent;
+    color: var(--color-text);
+    font-size: 1rem;
+    cursor: pointer;
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+}
+
+.nav-buttons .logout-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem;
+    color: var(--color-text-muted);
+}
+
+.nav-buttons .logout-button:hover {
+    color: #ef4444;
+    background-color: rgba(239, 68, 68, 0.12);
+}
+
+.navbar.dark,
+.navbar.light {
+    color: var(--color-text);
+}
+
+.nav-buttons.dark button:hover,
+.nav-buttons.light button:hover {
+    color: var(--color-action);
+    background-color: var(--color-surface-hover);
+}
+
+/*======================================================== */
+/*=======================Button=========================== */
+/*======================================================== */
+.button {
+    height: 2.5rem;
+    padding: 0 1rem;
+    border: none;
+    border-radius: 5px;
+
+    color: var(--color-text);
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.button:hover {
+    color: var(--color-action);
+}
+
+.button:active {
+    transform: scale(0.95);
+}
+
+.button.light:hover {
+    background-color: var(--color-surface-hover);
+}
+.button.dark:hover {
+    background-color: var(--color-surface-hover);
+}
+
+.gradientbg form button,
+.gradientbg form + button {
+    height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 5px;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+}
+
+.gradientbg form button:hover,
+.gradientbg form + button:hover {
+    color: var(--color-action);
+    background-color: var(--color-surface-hover);
+}
+
+/*======================================================== */
+/*======================================================== */
+/*========================Friends========================= */
+/*=========================Page=========================== */
+/*======================================================== */
+/*======================================================== */
+.profile-page {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.profile-page .friends-panel {
+    width: min(100%, 18rem);
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.profile-page .friends-tabs {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+}
+
+.profile-page .friends-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 2rem;
+    padding: 0 0.25rem;
+    font-size: 0.68rem;
+}
+
+.profile-page .friend-action-button {
+    width: auto;
+    height: 2rem;
+    padding: 0 0.65rem;
+    font-size: 0.78rem;
+}
+
+.profile-page .friend-action-button-accept,
+.profile-page .friend-action-button-reject {
+    width: auto;
+    height: 1.45rem;
+    padding: 0 0.35rem;
+    font-size: 0.62rem;
+}
+
+.profile-page .friend-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+}
+
+.profile-page .friend-list-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem;
+    padding: 0.35rem 0.45rem;
+}
+
+.profile-page .friend-list-actions {
+    flex-wrap: nowrap;
+    gap: 0.15rem;
+}
+
+.profile-page .friend-list {
+    gap: 0.35rem;
+}
+
+.profile-page .friend-list-main {
+    font-size: 0.82rem;
+    line-height: 1rem;
+}
+
+.friends-panel {
+    width: min(100%, 42rem);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.friends-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.friends-tab,
+.friend-action-button,
+.friend-action-button-reject,
+.friend-action-button-accept {
+    height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: 5px;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.friend-action-button:hover {
+    color: var(--color-action);
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+    background-color: var(--color-surface-hover);
+}
+
+.friends-tab:hover {
+    color: var(--color-action);
+    background-color: var(--color-surface-hover);
+}
+
+.friend-action-button-accept:hover {
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+    color: #ffffff;
+    background-color: #16a34a;
+}
+
+.friend-action-button-reject:hover {
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+    color: #ffffff;
+    background-color: #dc2626;
+}
+
+.friends-tab[aria-selected="true"] {
+    color: var(--color-action);
+    border-color: color-mix(in srgb, var(--color-action) 55%, transparent);
+}
+
+.friends-panel-body {
+    min-height: 10rem;
+    padding: 1rem;
+    border-radius: 5px;
+    background-color: var(--color-surface-strong);
+    border: 1px solid var(--color-border);
+}
+
+.friend-section {
+    width: 100%;
+}
+
+.friend-form {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) auto;
+    align-items: start;
+    gap: 0.75rem;
+}
+
+.friend-form-field {
+    width: 100%;
+    min-width: 0;
+}
+
+.friend-message {
+    min-height: 2.5rem;
+    margin: 0.4rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+    overflow-wrap: break-word;
+}
+
+.friend-message.success {
+    color: #16a34a;
+}
+
+.friend-message.error,
+.friend-state-text.error {
+    color: #ef4444;
+}
+
+.friend-state-text {
+    margin: 0;
+    min-height: 1.5rem;
+    color: var(--color-text-muted);
+}
+
+.friend-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.friend-list-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 5px;
+    background-color: var(--color-list-surface);
+    border: 1px solid var(--color-border);
+}
+
+.friend-list-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    overflow-wrap: break-word;
+}
+
+.friend-subheading {
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.friend-list + .friend-subheading {
+    margin-top: 1.25rem;
+}
+
+.friend-list-actions:has(.friend-status-badge) {
+    align-items: center;
+}
+
+.friend-status-badge {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    white-space: nowrap;
+}
+
+.friend-list-meta,
+.friend-empty-state {
+    color: var(--color-text-muted);
+}
+
+.friend-list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.friend-list-actions-stacked {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.1rem;
+}
+
+.friend-list-date {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 0.54rem;
+    line-height: 0.65rem;
+    text-align: right;
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .friend-form,
+    .friend-list-item {
+        grid-template-columns: 1fr;
+    }
+
+    .friend-action-button {
+        width: fit-content;
+    }
+}
+
+:root {
+    --color-bg: rgb(4, 0, 10);
+    --color-primary: rgb(164, 106, 251);
+    --color-secondary: rgb(140, 111, 190);
+    --color-accent: rgb(250, 188, 52);
+    --color-action: rgb(250, 188, 52);
+    --color-text: rgb(235, 224, 254);
+    --color-text-muted: rgb(143, 139, 139);
+}
+
+/*======================================================== */
+/*========================CALENDAR======================== */
+/*======================================================== */
+.dashboard-page {
+    margin: 0 10%;
+}
+
+.calendar {
+    --cal-mine: #fabc34;
+    --cal-friend: #a46afb;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    background-color: var(--color-surface-strong);
+    backdrop-filter: blur(14px);
+}
+
+.gradientbg.dark .calendar {
+    color-scheme: dark;
+}
+
+.gradientbg.light .calendar {
+    color-scheme: light;
+}
+
+/* ---------- toolbar ---------- */
+.calendar-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.calendar-view-toggle {
+    display: flex;
+    padding: 0.2rem;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    background-color: var(--color-list-surface);
+}
+
+.calendar-view-toggle button {
+    padding: 0.3rem 0.9rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.calendar-view-toggle button[aria-pressed="true"] {
+    color: var(--color-text);
+    background-color: var(--color-surface-hover);
+    font-weight: 700;
+}
+
+.calendar-nav,
+.calendar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.calendar-title {
+    min-width: 11rem;
+    margin: 0;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.calendar-icon-button,
+.calendar-text-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    border-radius: 5px;
+    color: var(--color-text);
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.calendar-icon-button {
+    width: 2rem;
+}
+
+.calendar-text-button {
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    border: 1px solid var(--color-border);
+}
+
+.calendar-icon-button:hover:not(:disabled),
+.calendar-text-button:hover,
+.calendar-icon-button[aria-expanded="true"] {
+    color: var(--color-action);
+    background-color: var(--color-surface-hover);
+}
+
+.calendar-icon-button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* ---------- settings ---------- */
+.calendar-settings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem 1.5rem;
+    margin-top: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    background-color: var(--color-list-surface);
+}
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.25rem 0;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.setting-row select {
+    padding: 0.2rem 0.4rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background-color: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.setting-row select option {
+    color: #20102d;
+    background-color: #ffffff;
+}
+
+.setting-row input[type="color"] {
+    width: 2rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.setting-row input[type="checkbox"] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--color-action);
+    cursor: pointer;
+}
+
+.indented {
+    padding-left: 0.75rem;
+}
+
+.calendar-reset {
+    grid-column: 1 / -1;
+    justify-self: start;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+}
+
+.calendar-reset:hover {
+    color: var(--color-action);
+}
+
+/* ---------- legend ---------- */
+.calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+}
+
+.calendar-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.legend-swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 3px;
+}
+
+.legend-swatch.mine {
+    background-color: var(--cal-mine);
+}
+
+.legend-swatch.friend {
+    background-color: var(--cal-friend);
+}
+
+.legend-swatch.overlap {
+    background: linear-gradient(135deg, var(--cal-mine) 50%, var(--cal-friend) 50%);
+}
+
+.calendar-status {
+    margin-left: auto;
+}
+
+.calendar-status.error {
+    color: #ef4444;
+    font-weight: 700;
+}
+
+/* ---------- layout ---------- */
+.calendar-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    align-items: start;
+    gap: 1rem;
+}
+
+/* ---------- month grid ---------- */
+.month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.35rem;
+}
+
+.month-grid-weekday {
+    padding-bottom: 0.25rem;
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.day-cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.2rem;
+    min-width: 0;
+    min-height: 5.5rem;
+    padding: 0.35rem;
+    text-align: left;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    background-color: var(--color-list-surface);
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.day-cell:hover {
+    background-color: var(--color-surface-hover);
+}
+
+.day-cell.past {
+    opacity: 0.45;
+}
+
+.day-cell.has-overlap {
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--cal-mine) 22%, transparent),
+        color-mix(in srgb, var(--cal-friend) 22%, transparent)
+    );
+}
+
+.day-cell.selected {
+    border-color: var(--color-action);
+    box-shadow: 0 0 0 1px var(--color-action);
+}
+
+.day-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.day-cell.today .day-number {
+    background-color: var(--color-action);
+}
+
+.gradientbg.dark .day-cell.today .day-number {
+    color: #04000a;
+}
+
+.gradientbg.light .day-cell.today .day-number {
+    color: #ffffff;
+}
+
+.day-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.day-chip {
+    overflow: hidden;
+    padding: 0.05rem 0.3rem;
+    border-left: 3px solid var(--cal-mine);
+    border-radius: 3px;
+    font-size: 0.68rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background-color: color-mix(in srgb, var(--cal-mine) 28%, transparent);
+}
+
+.day-avatars {
+    display: flex;
+    align-items: center;
+    padding-left: 0.25rem;
+}
+
+.day-avatars .day-avatar {
+    margin-left: -0.25rem;
+    box-shadow: 0 0 0 1.5px var(--color-surface-strong);
+}
+
+.day-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: var(--cal-friend);
+}
+
+.day-more {
+    padding-left: 0.3rem;
+    font-size: 0.65rem;
+    color: var(--color-text-muted);
+}
+
+/* Compact cells (year view): tint = you are free, dot = a friend is free */
+.month-grid.compact {
+    gap: 2px;
+}
+
+.month-grid.compact .month-grid-weekday {
+    padding-bottom: 0;
+    font-size: 0.6rem;
+}
+
+.month-grid.compact .day-cell {
+    min-height: 0;
+    aspect-ratio: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-color: transparent;
+    background-color: transparent;
+}
+
+.month-grid.compact .day-number {
+    width: auto;
+    height: auto;
+    font-size: 0.68rem;
+    font-weight: 500;
+}
+
+.month-grid.compact .day-cell.today .day-number {
+    color: inherit;
+    background: none;
+    font-weight: 800;
+}
+
+.month-grid.compact .day-cell.today {
+    border-color: var(--color-action);
+}
+
+.month-grid.compact .day-cell.selected {
+    box-shadow: 0 0 0 1.5px var(--color-action);
+}
+
+.month-grid.compact .day-cell.has-mine {
+    background: color-mix(in srgb, var(--cal-mine) 45%, transparent);
+}
+
+.month-grid.compact .day-cell.has-overlap {
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--cal-mine) 55%, transparent) 50%,
+        color-mix(in srgb, var(--cal-friend) 55%, transparent) 50%
+    );
+}
+
+.month-grid.compact .day-cell.has-friends::after {
+    content: "";
+    position: absolute;
+    bottom: 12%;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    background-color: var(--cal-friend);
+}
+
+/* ---------- year view ---------- */
+.year-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.75rem;
+}
+
+.year-month {
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    background-color: var(--color-list-surface);
+}
+
+.year-month.current {
+    border-color: color-mix(in srgb, var(--color-action) 60%, transparent);
+}
+
+.year-month-title {
+    width: 100%;
+    margin-bottom: 0.35rem;
+    text-align: left;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.year-month-title:hover {
+    color: var(--color-action);
+}
+
+/* ---------- day panel ---------- */
+.day-panel {
+    position: sticky;
+    top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    background-color: var(--color-list-surface);
+}
+
+.day-panel-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.day-panel-section .friend-empty-state {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+}
+
+.slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.slot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+
+.slot.mine {
+    border-left: 3px solid var(--cal-mine);
+    background-color: color-mix(in srgb, var(--cal-mine) 22%, transparent);
+}
+
+.slot.friend {
+    padding: 0.15rem 0.45rem;
+    border-left: 3px solid var(--cal-friend);
+    font-size: 0.78rem;
+    background-color: color-mix(in srgb, var(--cal-friend) 22%, transparent);
+}
+
+.slot.overlap {
+    justify-content: flex-start;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--cal-mine) 30%, transparent),
+        color-mix(in srgb, var(--cal-friend) 30%, transparent)
+    );
+}
+
+.slot-remove {
+    display: inline-flex;
+    padding: 0.15rem;
+    border-radius: 4px;
+    color: var(--color-text-muted);
+}
+
+.slot-remove:hover {
+    color: #ffffff;
+    background-color: #dc2626;
+}
+
+.slot-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.slot-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.slot-field .inputField {
+    width: 100%;
+    padding: 0.3rem 0;
+}
+
+.slot-form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.friend-free {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+}
+
+.friend-free-name {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.friend-free-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+@media (max-width: 900px) {
+    .dashboard-page {
+        margin: 0 4%;
+    }
+
+    .calendar-body {
+        grid-template-columns: 1fr;
+    }
+
+    .day-panel {
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .dashboard-page {
+        margin: 0;
+    }
+
+    .calendar {
+        padding: 0.6rem;
+    }
+
+    .calendar-title {
+        min-width: 8rem;
+    }
+
+    /* Too narrow for chips: fall back to tint + dot like the year view */
+    .month-grid:not(.compact) .day-cell {
+        min-height: 3rem;
+        align-items: center;
+        padding: 0.25rem 0;
+    }
+
+    .month-grid:not(.compact) .day-content {
+        display: none;
+    }
+
+    .month-grid:not(.compact) .day-cell.has-mine {
+        background-color: color-mix(in srgb, var(--cal-mine) 35%, transparent);
+    }
+
+    .month-grid:not(.compact) .day-cell.has-friends::after {
+        content: "";
+        position: absolute;
+        bottom: 0.35rem;
+        left: 50%;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        transform: translateX(-50%);
+        background-color: var(--cal-friend);
+    }
+}

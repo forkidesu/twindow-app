@@ -1,68 +1,105 @@
-import Button from "../components/Button";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-const SignupPage = () => {
- return (
-  <div className="bgcolor flex flex-col items-center min-h-screen text-center space-y-10 justify-center gap-10 ">
+type Field = "username" | "password";
 
-      <h1 style={{ color: "var(--color-text)" }} className="text-4xl">
-        Sign Up
-      </h1>
-      <p
-        style={{ color: "var(--color-text-muted)" }}
-        className="text-lg mt-2 mb-6"
-      >
-        Sign up for your T-Window account
-      </p>
+export default function SignUpPage() {
+  const navigate = useNavigate();
+  const { signup } = useAuth();
+  const [user, setUser] = useState({
+    username: "",
+    password: "",
+  });
 
+  const [error, setError] = useState<{ field?: Field; message: string } | null>(
+    null,
+  );
+  const [submitting, setSubmitting] = useState(false);
 
-    {/* Input fields for signup */}
+  const handleSignup = async () => {
+    setSubmitting(true);
+    try {
+      await signup(user.username, user.password);
+      navigate("/dashboard");
+    } catch (err) {
+      const message = (err as { message?: string })?.message || "Signup failed";
+      // Point the error at the field the backend complained about
+      if (message === "User already exists") {
+        setError({ field: "username", message: "That username is already taken" });
+      } else if (message === "Password cannot be empty") {
+        setError({ field: "password", message: "Password cannot be empty" });
+      } else if (message === "Server error") {
+        setError({ message: "Something went wrong on our end, try again" });
+      } else {
+        setError({ message });
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
-      <input
-        className="text_input max-w-80 w-full outline-none spellcheck-false"
-        type="text"
-        placeholder="Username"
-      />
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!user.username.trim()) {
+      setError({ field: "username", message: "Choose a username" });
+      return;
+    }
+    if (!user.password.trim()) {
+      setError({ field: "password", message: "Choose a password" });
+      return;
+    }
+    setError(null);
+    handleSignup();
+  };
+
+  const clearError = (field: Field) => {
+    if (error && (!error.field || error.field === field)) setError(null);
+  };
+
+  return (
+    <div>
+      <form onSubmit={handleSubmit}>
         <input
-        className="text_input max-w-80 w-full outline-none spellcheck-false"
-        type="password"
-        placeholder="Password"
-      />
+          className={`inputField ${error?.field === "username" ? "invalid" : ""}`}
+          type="name"
+          aria-invalid={error?.field === "username"}
+          value={user.username}
+          onChange={(event) => {
+            clearError("username");
+            setUser({
+              ...user,
+              username: event.target.value,
+            });
+          }}
+          placeholder="username"
+        />
+
         <input
-        className="text_input max-w-80 w-full outline-none spellcheck-false"
-        type="password"
-        placeholder="Confirm Password"
-      />
-
-
-
-       {/* Button for signup */}
-      <Button>Sign Up</Button>
-      <p
-        style={{ color: "var(--color-text-muted)" }}
-        className="text-sm mt-4">
-        Have an account?{" "}
-        <a
-          style={{ color: "var(--color-primary)" }}
-          href="/login"
-          className="underline"
-        >
-          Sign In
-        </a>
+          className={`inputField m-5 ${error?.field === "password" ? "invalid" : ""}`}
+          type="password"
+          aria-invalid={error?.field === "password"}
+          value={user.password}
+          onChange={(event) => {
+            clearError("password");
+            setUser({
+              ...user,
+              password: event.target.value,
+            });
+          }}
+          placeholder="password"
+        />
+        <button className="" type="submit" disabled={submitting}>
+          {submitting ? "Signing up..." : "SignUp"}
+        </button>
+      </form>
+      <p className="form-message error" role="alert">
+        {error?.message}
       </p>
-      <p
-        style={{ color: "var(--color-text-muted)" }}
-        className="text-sm mt-2"
-      >
-        <a
-          style={{ color: "var(--color-primary)" }}
-          href="/"
-          className="underline"
-        >
-          Back to home
-        </a>
-      </p>
+      <button type="button" onClick={() => navigate("/login")}>
+        Already have an account?
+      </button>
     </div>
   );
 }
-
-export default SignupPage

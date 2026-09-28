@@ -1,10 +1,9 @@
-const ProfilePage = () => {
-  return (
-    <div>
-      <h1>Profile Page</h1>
-      <p>This will be the profile page</p>
-    </div>
-  )
-}
+import FriendsPanel from "../components/FriendsPanel";
 
-export default ProfilePage
+export default function ProfilePage() {
+  return (
+    <div className="profile-page">
+      <FriendsPanel />
+    </div>
+  );
+}
