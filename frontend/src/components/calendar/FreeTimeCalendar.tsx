@@ -52,7 +52,7 @@ const FreeTimeCalendar = () => {
 
   const load = useCallback(async () => {
     try {
-      const res = await freeTimeAPI.getAll();
+      const res = await freeTimeAPI.getAll(year);
       setMine(res.mine);
       setFriendSlots(res.friends);
       setLoadError("");
@@ -63,7 +63,7 @@ const FreeTimeCalendar = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [year]);
 
   // Initial load, then keep friends' free time in sync
   useEffect(() => {

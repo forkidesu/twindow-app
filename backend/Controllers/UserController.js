@@ -71,7 +71,6 @@ export const checkeOnlineStatus = async (req,res)=>{
     // const User= 
     const is_online=req.body.is_online;
     if (is_online){
-      console.log("true");
      return  res.status(200).json({
         message: "User is Online",
         is_online: is_online,
@@ -79,13 +78,11 @@ export const checkeOnlineStatus = async (req,res)=>{
     }
     
      else{ 
-      console.log("false");
       return  res.status(200).json({
         message: "User is Offline",
         is_online: is_online
       });
       }
-      console.log(is_online);
 
   } catch (error) {
     return res.status(500).json({ 

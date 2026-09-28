@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 
-const API_URL = 'http://localhost:5000/api';
+// backend url comes from VITE_API_URL (frontend/.env), falls back to local dev
+const API_URL = `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api`;
 
 export type FriendRequestStatus = 'pending' | 'accepted' | 'rejected'
 
@@ -161,7 +162,6 @@ export const userAPI = {
   acceptFriendRequest: async (senderUsername: string): Promise<FriendResponse> => {
     try {
       const response = await api.patch<FriendResponse>(`/friend-requests/${senderUsername}`, { status: 'accepted' });
-      console.log(response.data);
       
       return response.data;
     } catch (error: any) {
@@ -240,9 +240,9 @@ interface FreeTimeResponse {
 }
 
 export const freeTimeAPI = {
-  getAll: async (): Promise<FreeTimeResponse> => {
+  getAll: async (year: number): Promise<FreeTimeResponse> => {
     try {
-      const response = await api.get<FreeTimeResponse>('/free-time');
+      const response = await api.get<FreeTimeResponse>('/free-time', { params: { year } });
       return response.data;
     } catch (error: any) {
       throw error.response?.data || { message: 'Failed to load free time' };

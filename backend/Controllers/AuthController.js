@@ -34,12 +34,11 @@ export const Signup = async (req, res, next) => {
     try {
         const { username, password } = req.body;
         const existingUser = await User.findOne({ username });
-        console.log("Found user:", existingUser);
         if (existingUser) {
             return res.status(400).json({ message: "User already exists" });
         }
-        if (!password || password.trim() === "") {
-            return res.status(400).json({ message: "Password cannot be empty" });
+        if (!password || password.length < 8) {
+            return res.status(400).json({ message: "Password must be at least 8 characters" });
         }
         const saltRounds = 10;  // Number of hashing rounds 
         const hashedPassword = await bcrypt.hash(password, saltRounds)

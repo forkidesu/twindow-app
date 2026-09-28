@@ -6,11 +6,13 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 // 00:00 - 23:59, plus 24:00 so a block can run to the end of the day
 const TIME_PATTERN = /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/;
 
-const pad = (n) => String(n).padStart(2, '0');
-const todayString = () => {
-    const now = new Date();
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-};
+// Users can be anywhere from UTC-12 to UTC+14, so "today" depends on where they are.
+// Only reject days that are over everywhere, and years nobody is in right now.
+const HOUR = 60 * 60 * 1000;
+const utcDate = (ms) => new Date(ms).toISOString().slice(0, 10);
+const earliestToday = () => utcDate(Date.now() - 12 * HOUR);
+const latestToday = () => utcDate(Date.now() + 14 * HOUR);
+const allowedYears = () => [earliestToday(), latestToday()].map((d) => Number(d.slice(0, 4)));
 
 const isRealDate = (date) => {
     const [y, m, d] = date.split('-').map(Number);
@@ -37,7 +39,9 @@ const toSlot = (doc) => ({
 export const getFreeTime = async (req, res) => {
     try {
         const currentUsername = req.user.username;
-        const year = new Date().getFullYear();
+        // the frontend sends its own year so the calendar and data always match
+        const requestedYear = Number(req.query.year);
+        const year = allowedYears().includes(requestedYear) ? requestedYear : new Date().getUTCFullYear();
         const friendUsernames = await getFriendUsernames(currentUsername);
 
         const slots = await FreeTime.find({
@@ -63,10 +67,10 @@ export const addFreeTime = async (req, res) => {
         if (!date || !DATE_PATTERN.test(date) || !isRealDate(date)) {
             return res.status(400).json({ message: "Invalid date" });
         }
-        if (Number(date.slice(0, 4)) !== new Date().getFullYear()) {
+        if (!allowedYears().includes(Number(date.slice(0, 4)))) {
             return res.status(400).json({ message: "You can only pick days in the current year" });
         }
-        if (date < todayString()) {
+        if (date < earliestToday()) {
             return res.status(400).json({ message: "You can't add free time to a day that has passed" });
         }
         if (!start || !end || !TIME_PATTERN.test(start) || !TIME_PATTERN.test(end)) {

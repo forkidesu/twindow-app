@@ -66,7 +66,6 @@ try {
       const res = await authAPI.signup(username,password);
       setUser(res.user)
       localStorage.setItem("token",res.token)
-      console.log(res.message);
       
     } catch (error) {
       throw error

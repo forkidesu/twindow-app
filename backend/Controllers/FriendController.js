@@ -51,7 +51,6 @@ export const createFriendRequest = async (req, res) => {
             senderUsername,
             receiverUsername,
         });
-        console.log('New friend request status:', newFriendRequest.status);
 
         await newFriendRequest.save();
         res.status(201).json({
@@ -207,7 +206,6 @@ export const getFriends = async (req, res) => {
                 { secondUsername: currentUsername }
             ]
         })
-        console.log(requests.length);
 
         if (requests.length === 0) {
             return res.status(400).json({ message: "No Friendships Found" });
