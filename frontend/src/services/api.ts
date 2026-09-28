@@ -91,7 +91,7 @@ export const authAPI = {
       const response = await api.post<AuthResponse>('/auth/signup', { username, password });
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || { message: 'Signup failed' };
+      throw error.response?.data || { message: "Can't reach the server, try again later" };
     }
   },
 
@@ -100,7 +100,7 @@ export const authAPI = {
       const response = await api.post<AuthResponse>('/auth/login', { username, password });
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || { message: 'Login failed' };
+      throw error.response?.data || { message: "Can't reach the server, try again later" };
     }
   },
 
@@ -178,6 +178,14 @@ export const userAPI = {
 
     }
   },
+  cancelFriendRequest: async (receiverUsername: string): Promise<FriendResponse> => {
+    try {
+      const response = await api.delete<FriendResponse>(`/friend-requests/${receiverUsername}`);
+      return response.data;
+    } catch (error: any) {
+      throw error.response?.data || { message: 'Failed to cancel friend request' };
+    }
+  },
   getFriendRequests: async(): Promise<FriendRequestsResponse>=>{
     try {
       const response = await api.get<FriendRequestsResponse>(`/friend-requests`);
@@ -215,5 +223,49 @@ export const userAPI = {
 
 
 
+
+// ==================== FREE TIME ====================
+export interface FreeTimeSlot {
+  _id: string;
+  username: string;
+  date: string; // "YYYY-MM-DD"
+  start: string; // "HH:mm"
+  end: string; // "HH:mm"
+}
+
+interface FreeTimeResponse {
+  year: number;
+  mine: FreeTimeSlot[];
+  friends: FreeTimeSlot[];
+}
+
+export const freeTimeAPI = {
+  getAll: async (): Promise<FreeTimeResponse> => {
+    try {
+      const response = await api.get<FreeTimeResponse>('/free-time');
+      return response.data;
+    } catch (error: any) {
+      throw error.response?.data || { message: 'Failed to load free time' };
+    }
+  },
+
+  add: async (date: string, start: string, end: string): Promise<{ message: string; data: FreeTimeSlot }> => {
+    try {
+      const response = await api.post('/free-time', { date, start, end });
+      return response.data;
+    } catch (error: any) {
+      throw error.response?.data || { message: 'Failed to add free time' };
+    }
+  },
+
+  remove: async (id: string): Promise<{ message: string }> => {
+    try {
+      const response = await api.delete(`/free-time/${id}`);
+      return response.data;
+    } catch (error: any) {
+      throw error.response?.data || { message: 'Failed to remove free time' };
+    }
+  },
+};
 
 export default api;

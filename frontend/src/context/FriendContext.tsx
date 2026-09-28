@@ -23,6 +23,7 @@ type FriendRequestValue = {
   createFriendRequest: (recievername: string) => Promise<void>;
   acceptFriendRequest: (sendername: string) => Promise<void>;
   rejectFriendRequest: (sendername: string) => Promise<void>;
+  cancelFriendRequest: (receivername: string) => Promise<void>;
   getFriendRequests: () => Promise<{ message: string; data: FriendRequest[] }>;
   getFriends: () => Promise<Friendship[]>;
   removeFriend: (friendUsername: string) => Promise<void>;
@@ -41,6 +42,7 @@ const FriendRequestContext = createContext<FriendRequestValue>({
   createFriendRequest: async () => {},
   acceptFriendRequest: async () => {},
   rejectFriendRequest: async () => {},
+  cancelFriendRequest: async () => {},
   getFriendRequests: async () => ({ message: "", data: [] }),
   getFriends: async () => [],
   removeFriend: async () => {},
@@ -102,6 +104,15 @@ export default function FriendContextProvider({
     );
   }, []);
 
+  const cancelFriendRequest = useCallback(async (receiverUsername: string) => {
+    await userAPI.cancelFriendRequest(receiverUsername);
+    setFriendRequests((currentRequests) =>
+      currentRequests.filter(
+        (request) => request.receiverUsername !== receiverUsername,
+      ),
+    );
+  }, []);
+
   //
   // Friends
   //
@@ -129,6 +140,7 @@ export default function FriendContextProvider({
         createFriendRequest,
         getFriendRequests,
         rejectFriendRequest,
+        cancelFriendRequest,
         getFriends,
         removeFriend,
         friends,

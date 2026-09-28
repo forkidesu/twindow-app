@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import AuthProvider from "./context/AuthContext";
@@ -13,7 +13,7 @@ import ProtectedLayout from "./Layout/ProtectedLayout";
 function AppBackground({ children }: { children: ReactNode }) {
   const { theme } = useTheme();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const themeClasses = ["app-theme-dark", "app-theme-light"];
     const currentThemeClass = `app-theme-${theme}`;
 

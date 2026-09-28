@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useUser } from "../context/FriendContext";
+import { useAuth } from "../context/AuthContext";
 import { format } from "date-fns";
 import type { FriendRequest } from "../services/api";
 
@@ -18,12 +19,20 @@ const FriendsRequests = () => {
     getFriendRequests,
     acceptFriendRequest,
     rejectFriendRequest,
+    cancelFriendRequest,
   } = useUser();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [actionMessage, setActionMessage] = useState("");
   const pendingRequests = friendRequests.filter(
     (request) => request.status === "pending",
+  );
+  const receivedRequests = pendingRequests.filter(
+    (request) => request.receiverUsername === user?.username,
+  );
+  const sentRequests = pendingRequests.filter(
+    (request) => request.senderUsername === user?.username,
   );
 
   useEffect(() => {
@@ -65,6 +74,15 @@ const FriendsRequests = () => {
     }
   };
 
+  const handleCancel = async (receiverUsername: string) => {
+    try {
+      await cancelFriendRequest(receiverUsername);
+      setActionMessage(`Cancelled request to ${receiverUsername}`);
+    } catch {
+      setActionMessage(`Could not cancel request to ${receiverUsername}`);
+    }
+  };
+
   return (
     <section className="friend-section">
       {loading && (
@@ -79,38 +97,69 @@ const FriendsRequests = () => {
         <p className="friend-state-text">{actionMessage}</p>
       )}
       {!loading && !errorMessage && (
-        <ul className="friend-list">
-          {pendingRequests.length > 0 ? (
-            pendingRequests.map((request: FriendRequest) => (
-              <li className="friend-list-item" key={request._id}>
-                <span className="friend-list-main">
-                  <span>{request.senderUsername}</span>
-                  <span className="friend-list-meta">
-                    {formatDateTime(request.createdAt)}
+        <>
+          <h3 className="friend-subheading">Received</h3>
+          <ul className="friend-list">
+            {receivedRequests.length > 0 ? (
+              receivedRequests.map((request: FriendRequest) => (
+                <li className="friend-list-item" key={request._id}>
+                  <span className="friend-list-main">
+                    <span>{request.senderUsername}</span>
+                    <span className="friend-list-meta">
+                      {formatDateTime(request.createdAt)}
+                    </span>
                   </span>
-                </span>
-                <div className="friend-list-actions">
-                  <button
-                    className="friend-action-button-accept"
-                    type="button"
-                    onClick={() => handleAccept(request.senderUsername)}
-                  >
-                    accept
-                  </button>
-                  <button
-                    className="friend-action-button-reject"
-                    type="button"
-                    onClick={() => handleReject(request.senderUsername)}
-                  >
-                    reject
-                  </button>
-                </div>
-              </li>
-            ))
-          ) : (
-            <li className="friend-empty-state">No friend requests found</li>
-          )}
-        </ul>
+                  <div className="friend-list-actions">
+                    <button
+                      className="friend-action-button-accept"
+                      type="button"
+                      onClick={() => handleAccept(request.senderUsername)}
+                    >
+                      accept
+                    </button>
+                    <button
+                      className="friend-action-button-reject"
+                      type="button"
+                      onClick={() => handleReject(request.senderUsername)}
+                    >
+                      reject
+                    </button>
+                  </div>
+                </li>
+              ))
+            ) : (
+              <li className="friend-empty-state">No friend requests found</li>
+            )}
+          </ul>
+
+          <h3 className="friend-subheading">Sent</h3>
+          <ul className="friend-list">
+            {sentRequests.length > 0 ? (
+              sentRequests.map((request: FriendRequest) => (
+                <li className="friend-list-item" key={request._id}>
+                  <span className="friend-list-main">
+                    <span>{request.receiverUsername}</span>
+                    <span className="friend-list-meta">
+                      {formatDateTime(request.createdAt)}
+                    </span>
+                  </span>
+                  <div className="friend-list-actions">
+                    <span className="friend-status-badge">pending</span>
+                    <button
+                      className="friend-action-button-reject"
+                      type="button"
+                      onClick={() => handleCancel(request.receiverUsername)}
+                    >
+                      cancel
+                    </button>
+                  </div>
+                </li>
+              ))
+            ) : (
+              <li className="friend-empty-state">No sent requests</li>
+            )}
+          </ul>
+        </>
       )}
     </section>
   );

@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import express from 'express';
 import mongoose from 'mongoose';
 import authRoute from './Routes/AuthRoute.js';
+import FreeTimeRoute from './Routes/FreeTimeRoute.js';
 import FriendRoute from './Routes/FriendRoute.js';
 import userRoute from './Routes/UserRoute.js';
 dotenv.config();
@@ -25,6 +26,7 @@ app.use(cookieParser());
 app.use(express.json());
 app.use("/api/auth", authRoute);
 app.use("/api/user", userRoute);
+app.use("/api/free-time", FreeTimeRoute);
 app.use("/api", FriendRoute);  
 
 // Connect to MongoDB

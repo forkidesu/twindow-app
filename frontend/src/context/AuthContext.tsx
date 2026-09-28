@@ -8,8 +8,7 @@ type ContextValue = {
   loading: boolean
   signup: (username: string, password: string) => Promise<void>
   login: (username: string, password: string) => Promise<void>
-
-  
+  logout: () => Promise<void>
 }
 const AuthContext = createContext<ContextValue>({
   user: null,
@@ -17,6 +16,7 @@ const AuthContext = createContext<ContextValue>({
   loading: false,
   login: async () => {},   
   signup: async () => {},  
+  logout: async () => {},
 })
 
 
@@ -73,9 +73,20 @@ try {
     }
   }
 
+  const logout = async (): Promise<void> => {
+    try {
+      await authAPI.logout()
+    } catch (error) {
+      console.error(error)
+    } finally {
+      localStorage.removeItem("token")
+      setUser(null)
+    }
+  }
+
   return (
     <AuthContext.Provider
-      value={{ login, signup, isAuthenticated: user !== null, loading, user
+      value={{ login, signup, logout, isAuthenticated: user !== null, loading, user
        }}>
       {children}
     </AuthContext.Provider>

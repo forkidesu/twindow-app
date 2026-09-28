@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
+type Field = "username" | "password";
+
 export default function SignUpPage() {
   const navigate = useNavigate();
   const { signup } = useAuth();
@@ -10,35 +12,62 @@ export default function SignUpPage() {
     password: "",
   });
 
+  const [error, setError] = useState<{ field?: Field; message: string } | null>(
+    null,
+  );
+  const [submitting, setSubmitting] = useState(false);
+
   const handleSignup = async () => {
+    setSubmitting(true);
     try {
       await signup(user.username, user.password);
       navigate("/dashboard");
-    } catch (error) {
-      console.log("Signup Error:", error);
+    } catch (err) {
+      const message = (err as { message?: string })?.message || "Signup failed";
+      // Point the error at the field the backend complained about
+      if (message === "User already exists") {
+        setError({ field: "username", message: "That username is already taken" });
+      } else if (message === "Password cannot be empty") {
+        setError({ field: "password", message: "Password cannot be empty" });
+      } else if (message === "Server error") {
+        setError({ message: "Something went wrong on our end, try again" });
+      } else {
+        setError({ message });
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!user.username || !user.password) {
-      console.log("Please fill in all fields");
+    if (!user.username.trim()) {
+      setError({ field: "username", message: "Choose a username" });
       return;
     }
-
+    if (!user.password.trim()) {
+      setError({ field: "password", message: "Choose a password" });
+      return;
+    }
+    setError(null);
     handleSignup();
+  };
+
+  const clearError = (field: Field) => {
+    if (error && (!error.field || error.field === field)) setError(null);
   };
 
   return (
     <div>
       <form onSubmit={handleSubmit}>
         <input
-          className="inputField"
+          className={`inputField ${error?.field === "username" ? "invalid" : ""}`}
           type="name"
+          aria-invalid={error?.field === "username"}
           value={user.username}
           onChange={(event) => {
-            console.log("username typed:");
+            clearError("username");
             setUser({
               ...user,
               username: event.target.value,
@@ -48,11 +77,12 @@ export default function SignUpPage() {
         />
 
         <input
-          className="inputField m-5"
+          className={`inputField m-5 ${error?.field === "password" ? "invalid" : ""}`}
           type="password"
+          aria-invalid={error?.field === "password"}
           value={user.password}
           onChange={(event) => {
-            console.log("password typed:");
+            clearError("password");
             setUser({
               ...user,
               password: event.target.value,
@@ -60,10 +90,13 @@ export default function SignUpPage() {
           }}
           placeholder="password"
         />
-        <button className="" type="submit">
-          SignUp
+        <button className="" type="submit" disabled={submitting}>
+          {submitting ? "Signing up..." : "SignUp"}
         </button>
       </form>
+      <p className="form-message error" role="alert">
+        {error?.message}
+      </p>
       <button type="button" onClick={() => navigate("/login")}>
         Already have an account?
       </button>

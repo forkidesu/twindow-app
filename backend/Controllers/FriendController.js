@@ -119,6 +119,28 @@ export const updateFriendRequest = async (req, res) => {
     }
 };
 
+export const cancelFriendRequest = async (req, res) => {
+    try {
+        const currentUsername = req.user.username;
+        const receiverUsername = req.params.receiverUsername;
+
+        // Only the sender can cancel, and only while it's still pending
+        const deletedRequest = await FriendRequest.findOneAndDelete({
+            senderUsername: currentUsername,
+            receiverUsername,
+            status: 'pending'
+        });
+
+        if (!deletedRequest) {
+            return res.status(404).json({ message: "Friend request not found or already processed" });
+        }
+        return res.status(200).json({ message: "Friend request cancelled" });
+    } catch (err) {
+        console.error('Cancel friend request error:', err);
+        res.status(500).json({ message: "Server error", error: err.message });
+    }
+};
+
     export const removeFriend = async (req, res) => {
         try {
             const currentUsername = req.user.username;
@@ -150,9 +172,13 @@ export const updateFriendRequest = async (req, res) => {
 export const getFriendRequests = async (req, res) => {
     try {
         const currentUsername = req.user.username;
+        // Both directions: requests sent to me and requests I've sent
         const requests = await FriendRequest.find({
-            receiverUsername: currentUsername
-        });
+            $or: [
+                { receiverUsername: currentUsername },
+                { senderUsername: currentUsername }
+            ]
+        }).sort({ createdAt: -1 });
 
         if (requests.length === 0) {
             return res.status(200).json({ 
