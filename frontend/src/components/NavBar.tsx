@@ -25,7 +25,7 @@ const NavBar = () => {
   const flowers = theme === "dark" ? "🪻🌹🌺" : "🌻🌼💮";
   return (
     <header className={`navbar ${theme}`}>
-      <div className="p-2 flex items-center gap-2">
+      <div className="nav-greeting p-2 flex items-center gap-2">
         <ThemeButton />
 
         <p>
@@ -37,7 +37,7 @@ const NavBar = () => {
             : getGreeting() + ", " + user?.username}
         </p>
       </div>
-      <div className="justify-between flex gap-10">
+      <div className="nav-links justify-between flex gap-10">
         <div className={`nav-buttons ${theme}`}>
           <button onClick={() => navigate("/dashboard")}>Dashboard</button>
         </div>

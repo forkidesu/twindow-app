@@ -63,8 +63,8 @@ export default function SignUpPage() {
   };
 
   return (
-    <div>
-      <form onSubmit={handleSubmit}>
+    <div className="auth-page">
+      <form className="auth-form" onSubmit={handleSubmit}>
         <input
           className={`inputField ${error?.field === "username" ? "invalid" : ""}`}
           type="name"

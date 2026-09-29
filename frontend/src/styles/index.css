@@ -1297,3 +1297,186 @@ button {
         background-color: var(--cal-friend);
     }
 }
+
+/*======================================================== */
+/*=========================MOBILE========================= */
+/*======================================================== */
+/* fixes that apply everywhere */
+.theme-toggle {
+    flex-shrink: 0;
+}
+
+.friend-form-field .inputField {
+    width: 100%;
+}
+
+/* tablets */
+@media (max-width: 900px) {
+    .navbar {
+        margin-left: 4%;
+        margin-right: 4%;
+    }
+
+    .nav-links {
+        gap: 0.5rem;
+    }
+}
+
+/* phones */
+@media (max-width: 640px) {
+    .gradientbg {
+        padding: 0.75rem;
+    }
+
+    /* 16px stops iPhones from zooming in when a field is tapped */
+    input,
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    /* navbar: greeting on top, links spread out underneath */
+    .navbar {
+        flex-wrap: wrap;
+        margin: 0 0 1rem;
+        padding: 0.25rem 0.5rem;
+    }
+
+    .nav-greeting {
+        flex: 1 1 100%;
+        min-width: 0;
+        padding: 0.35rem 0;
+    }
+
+    .nav-greeting p {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .nav-links {
+        flex: 1 1 100%;
+        gap: 0;
+        justify-content: space-between;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .nav-buttons button {
+        margin: 0.25rem 0;
+        padding: 0.6rem 0.9rem;
+    }
+
+    .nav-buttons .logout-button {
+        padding: 0.6rem 0.75rem;
+    }
+
+    /* login / signup: stacked full width fields */
+    .auth-page {
+        padding-top: 1.5rem;
+    }
+
+    .auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .auth-form .inputField {
+        width: 100%;
+        margin: 0;
+    }
+
+    .auth-form button,
+    .auth-page > button,
+    .auth-page > div > button {
+        width: 100%;
+    }
+
+    .auth-page .form-message {
+        text-align: center;
+    }
+
+    /* profile / friends panel: full width, readable tabs and buttons */
+    .profile-page .friends-panel {
+        width: 100%;
+    }
+
+    .profile-page .friends-tab {
+        height: 2.5rem;
+        font-size: 0.8rem;
+    }
+
+    .profile-page .friend-action-button {
+        height: 2.5rem;
+        font-size: 0.875rem;
+    }
+
+    .profile-page .friend-action-button-accept,
+    .profile-page .friend-action-button-reject {
+        height: 2.25rem;
+        padding: 0 0.75rem;
+        font-size: 0.8rem;
+    }
+
+    .profile-page .friend-list-item {
+        padding: 0.5rem 0.6rem;
+    }
+
+    .profile-page .friend-list-main {
+        font-size: 0.95rem;
+    }
+
+    .profile-page .friend-list-date {
+        font-size: 0.65rem;
+        line-height: 0.8rem;
+    }
+
+    /* calendar toolbar: view toggle + actions on top, month switcher underneath */
+    .calendar-nav {
+        order: 3;
+        flex: 1 1 100%;
+        justify-content: space-between;
+    }
+
+    .calendar-view-toggle button {
+        padding: 0.5rem 1rem;
+    }
+
+    .calendar-icon-button {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .calendar-text-button {
+        height: 2.5rem;
+    }
+
+    /* year view: two months per row */
+    .year-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .year-month {
+        padding: 0.4rem;
+    }
+
+    .year-month-title {
+        font-size: 0.85rem;
+    }
+
+    .slot-remove {
+        padding: 0.4rem;
+    }
+
+    .slot-form-actions button {
+        flex: 1;
+    }
+
+    /* small text links get a bigger tap area */
+    .auth-page button[type="button"],
+    .year-month-title,
+    .calendar-reset {
+        padding-top: 0.6rem;
+        padding-bottom: 0.6rem;
+    }
+}
