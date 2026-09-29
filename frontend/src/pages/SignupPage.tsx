@@ -27,8 +27,8 @@ export default function SignUpPage() {
       // Point the error at the field the backend complained about
       if (message === "User already exists") {
         setError({ field: "username", message: "That username is already taken" });
-      } else if (message === "Password cannot be empty") {
-        setError({ field: "password", message: "Password cannot be empty" });
+      } else if (message === "Password must be at least 8 characters") {
+        setError({ field: "password", message });
       } else if (message === "Server error") {
         setError({ message: "Something went wrong on our end, try again" });
       } else {
@@ -48,6 +48,10 @@ export default function SignUpPage() {
     }
     if (!user.password.trim()) {
       setError({ field: "password", message: "Choose a password" });
+      return;
+    }
+    if (user.password.length < 8) {
+      setError({ field: "password", message: "Password must be at least 8 characters" });
       return;
     }
     setError(null);

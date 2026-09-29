@@ -5,6 +5,9 @@ export const createFriendRequest = async (req, res) => {
         //reciever name from body beacuse we need to find the user to send the request to
         const { receiverUsername } = req.body
         const senderUsername = req.user.username; 
+        if (typeof receiverUsername !== "string" || !receiverUsername.trim()) {
+            return res.status(400).json({ message: "Username is required" });
+        }
         const existingUser = await User.findOne({ username: receiverUsername });
         if (!existingUser) {
             return res.status(400).json({ message: "User doesn't exist" });
@@ -51,7 +54,6 @@ export const createFriendRequest = async (req, res) => {
             senderUsername,
             receiverUsername,
         });
-        console.log('New friend request status:', newFriendRequest.status);
 
         await newFriendRequest.save();
         res.status(201).json({
@@ -207,11 +209,7 @@ export const getFriends = async (req, res) => {
                 { secondUsername: currentUsername }
             ]
         })
-        console.log(requests.length);
 
-        if (requests.length === 0) {
-            return res.status(400).json({ message: "No Friendships Found" });
-        }
         return res.json(requests);
     }
     catch (err) {

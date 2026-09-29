@@ -2,21 +2,29 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import express from 'express';
+import helmet from 'helmet';
 import mongoose from 'mongoose';
 import authRoute from './Routes/AuthRoute.js';
 import FreeTimeRoute from './Routes/FreeTimeRoute.js';
 import FriendRoute from './Routes/FriendRoute.js';
 import userRoute from './Routes/UserRoute.js';
 dotenv.config();
-// console.log('TOKEN_KEY exists:', !!process.env.TOKEN_KEY);
-// console.log('TOKEN_KEY length:', process.env.TOKEN_KEY?.length);
 
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 const uri = process.env.MONGODB_URI;
+// comma separated list of frontend urls allowed to call the api
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((url) => url.trim().replace(/\/$/, ""));
+
+// hosts like render/railway sit behind a proxy, needed so rate limiting sees the real ip
+app.set("trust proxy", 1);
+
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(cors({
-  origin: ["http://localhost:5173",],
+  origin: allowedOrigins,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true,
@@ -27,16 +35,16 @@ app.use(express.json());
 app.use("/api/auth", authRoute);
 app.use("/api/user", userRoute);
 app.use("/api/free-time", FreeTimeRoute);
-app.use("/api", FriendRoute);  
+app.use("/api", FriendRoute);
 
 // Connect to MongoDB
 async function connectDB() {
   try {
     await mongoose.connect(uri);
     console.log('Connected to MongoDB');
-    
+
     app.listen(PORT, () => {
-      console.log(`Backend running at http://localhost:${PORT}`);
+      console.log(`Backend running on port ${PORT}`);
     });
   } catch (error) {
     console.error('Database connection error:', error);
@@ -44,15 +52,4 @@ async function connectDB() {
   }
 }
 
-async function cleanupDB() {
-  try {
-    await mongoose.connection.db.dropCollection('users');
-    console.log('Dropped index');
-  } catch (error) {
-    console.log('Index already dropped or does not exist');
-  }
-}
-
-connectDB().then(() => {
-  // cleanupDB();
-});
+connectDB();
