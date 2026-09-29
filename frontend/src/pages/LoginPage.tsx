@@ -58,9 +58,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div>
+    <div className="auth-page">
       <div className="outline-0">
-        <form onSubmit={handleSubmit}>
+        <form className="auth-form" onSubmit={handleSubmit}>
           <input
             type="name"
             className={`inputField ${error?.field === "username" ? "invalid" : ""}`}
