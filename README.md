@@ -165,11 +165,3 @@ Signup and login allow 10 attempts per IP every 15 minutes.
 
 Only days in the current year that haven't passed can be added.
 
-## Deployment
-
-The repo is ready to deploy as two services:
-
-- **Backend** on Render, Railway or similar: root directory `backend`, build `npm install`, start `npm start`. Set `MONGODB_URI`, `TOKEN_KEY` and `CLIENT_URL` in the host's environment settings.
-- **Frontend** on Vercel or Netlify: root directory `frontend`, build `npm run build`, output `dist`. Set `VITE_API_URL` to the backend's URL. `vercel.json` and `public/_redirects` handle page refreshes on routes like `/dashboard`.
-
-Deploy the backend first, point the frontend's `VITE_API_URL` at it, then set the backend's `CLIENT_URL` to the frontend's URL. If you use MongoDB Atlas, allow access from anywhere (`0.0.0.0/0`), since most hosts don't have a fixed IP.
