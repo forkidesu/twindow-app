@@ -2,11 +2,17 @@ import bcrypt from "bcryptjs";
 import User from '../Models/UserModel.js';
 import { createSecretToken } from "../util/SecretToken.js";
 
-export const Login = async (req, res, next) => {
+// usernames/passwords must be plain strings (blocks {"$ne": null} style queries)
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+
+export const Login = async (req, res) => {
 
 try {
     const { username, password } = req.body;
-        const existingUser = await User.findOne({ username });
+        if (!isText(username) || !isText(password)) {
+            return res.status(400).json({ message: "Username and password are required" });
+        }
+        const existingUser = await User.findOne({ username: username.trim() });
         if (!existingUser) {
             return res.status(400).json({ message: "User doesn't exist" });
         }
@@ -30,14 +36,18 @@ try {
 };
 
 
-export const Signup = async (req, res, next) => {
+export const Signup = async (req, res) => {
     try {
-        const { username, password } = req.body;
+        const { password } = req.body;
+        if (!isText(req.body.username)) {
+            return res.status(400).json({ message: "Username is required" });
+        }
+        const username = req.body.username.trim();
         const existingUser = await User.findOne({ username });
         if (existingUser) {
             return res.status(400).json({ message: "User already exists" });
         }
-        if (!password || password.length < 8) {
+        if (typeof password !== "string" || password.length < 8) {
             return res.status(400).json({ message: "Password must be at least 8 characters" });
         }
         const saltRounds = 10;  // Number of hashing rounds 
@@ -53,7 +63,6 @@ export const Signup = async (req, res, next) => {
             user: { id: newUser._id, username: newUser.username, },
             token
         });
-        next()
     } catch (err) {
         res.status(500).json({ message: "Server error", error: err.message });
     }

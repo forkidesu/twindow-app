@@ -52,6 +52,8 @@ const ThemeButton = () => {
         },
       );
       await transition.finished;
+    } catch {
+      // clicked again before the animation started: the new click takes over
     } finally {
       root.classList.remove("theme-switching");
     }

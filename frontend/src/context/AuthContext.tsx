@@ -39,10 +39,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const data = await authAPI.verify()
         setUser(data.user)
-        if (!user) {
-        }
-
-      } catch (error) {
+      } catch {
         localStorage.removeItem("token")
       } finally {
         setLoading(false)
@@ -53,23 +50,14 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
  
   const login = async (username: string, password: string): Promise<void> => {
-    try {
-      const res = await authAPI.login(username,password);
-      setUser(res.user)
-      localStorage.setItem("token", res.token);
-    } catch (error) {
-      throw error
-    }
+    const res = await authAPI.login(username,password);
+    setUser(res.user)
+    localStorage.setItem("token", res.token);
   }
   const signup = async (username: string, password: string): Promise<void> => {
-try {
-      const res = await authAPI.signup(username,password);
-      setUser(res.user)
-      localStorage.setItem("token",res.token)
-      
-    } catch (error) {
-      throw error
-    }
+    const res = await authAPI.signup(username,password);
+    setUser(res.user)
+    localStorage.setItem("token",res.token)
   }
 
   const logout = async (): Promise<void> => {
@@ -91,6 +79,7 @@ try {
     </AuthContext.Provider>
   );
 }
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>")

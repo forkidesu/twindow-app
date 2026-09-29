@@ -5,6 +5,7 @@ const AddFriend = () => {
   const { createFriendRequest } = useUser();
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [showErrorMessage, setShowErrorMessage] = useState(false);
+  const [errorText, setErrorText] = useState("");
   const [showemptyFieldMessage, setShowEmptyFieldMessage] = useState(false);
   const [receiverUsername, setReceiverUsername] = useState("");
 
@@ -26,7 +27,11 @@ const AddFriend = () => {
       setShowErrorMessage(false);
       setShowEmptyFieldMessage(false);
       setShowSuccessMessage(true);
-    } catch {
+    } catch (err) {
+      setErrorText(
+        (err as { message?: string })?.message ||
+          "Failed to send friend request. Please try again.",
+      );
       setShowSuccessMessage(false);
       setShowEmptyFieldMessage(false);
       setShowErrorMessage(true);
@@ -36,7 +41,7 @@ const AddFriend = () => {
   const message = showSuccessMessage
     ? "Friend request sent successfully!"
     : showErrorMessage
-      ? "Failed to send friend request. Please try again."
+      ? errorText
       : showemptyFieldMessage
         ? "Please enter a username."
         : "";
