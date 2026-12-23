@@ -14,6 +14,10 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 const uri = process.env.MONGODB_URI;
+if (!process.env.TOKEN_KEY) {
+  console.error("TOKEN_KEY is not set, see .env.example");
+  process.exit(1);
+}
 // comma separated list of frontend urls allowed to call the api
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
@@ -32,10 +36,21 @@ app.use(cors({
 
 app.use(cookieParser());
 app.use(express.json());
+// express leaves body undefined when a request has none
+app.use((req, res, next) => {
+  req.body ??= {};
+  next();
+});
 app.use("/api/auth", authRoute);
 app.use("/api/user", userRoute);
 app.use("/api/free-time", FreeTimeRoute);
 app.use("/api", FriendRoute);
+
+// malformed json/urls land here, the default handler would send a stack trace
+app.use((err, req, res, next) => {
+  if (!err.status) console.error(err);
+  res.status(err.status || 500).json({ message: err.status ? "Invalid request" : "Server error" });
+});
 
 // Connect to MongoDB
 async function connectDB() {

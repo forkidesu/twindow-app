@@ -31,7 +31,8 @@ try {
       token, //returning token 
     });
 } catch (err) {
-            res.status(500).json({ message: "Server error", error: err.message });
+            console.error(err);
+            res.status(500).json({ message: "Server error" });
 }
 };
 
@@ -50,6 +51,10 @@ export const Signup = async (req, res) => {
         if (typeof password !== "string" || password.length < 8) {
             return res.status(400).json({ message: "Password must be at least 8 characters" });
         }
+        // bcrypt ignores everything after 72 bytes
+        if (bcrypt.truncates(password)) {
+            return res.status(400).json({ message: "Password is too long" });
+        }
         const saltRounds = 10;  // Number of hashing rounds 
         const hashedPassword = await bcrypt.hash(password, saltRounds)
         const newUser = new User({
@@ -64,7 +69,12 @@ export const Signup = async (req, res) => {
             token
         });
     } catch (err) {
-        res.status(500).json({ message: "Server error", error: err.message });
+        // someone took the name between the check and the save
+        if (err.code === 11000) {
+            return res.status(400).json({ message: "User already exists" });
+        }
+        console.error(err);
+        res.status(500).json({ message: "Server error" });
     }
 }
 

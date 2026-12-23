@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { authAPI } from "../services/api";
+import api, { authAPI } from "../services/api";
 import type { User } from "../services/api";
 
 type ContextValue = {
@@ -27,25 +27,38 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
 
+  // session expired: forget it, ProtectedRoute then sends the user to login
+  useEffect(() => {
+    const id = api.interceptors.response.use(undefined, (error) => {
+      if (error.response?.status === 401) {
+        localStorage.removeItem("token")
+        setUser(null)
+      }
+      return Promise.reject(error)
+    })
+    return () => api.interceptors.response.eject(id)
+  }, []);
+
   //auth useeffect
   useEffect(() => {
+    let retry: number | undefined
     const restoreUser = async () => {
-      const token = localStorage.getItem("token")
-      if (!token) {
-        setUser(null)
+      if (!localStorage.getItem("token")) {
         setLoading(false)
-        return  
+        return
       }
       try {
         const data = await authAPI.verify()
         setUser(data.user)
-      } catch {
-        localStorage.removeItem("token")
-      } finally {
         setLoading(false)
+      } catch {
+        // a 401 has cleared the token, anything else is the network or server: keep trying
+        if (localStorage.getItem("token")) retry = window.setTimeout(restoreUser, 5000)
+        else setLoading(false)
       }
     }
     restoreUser()
+    return () => window.clearTimeout(retry)
   }, []);
 
  

@@ -33,7 +33,8 @@ const DayPanel = ({
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const add = async (from: string, to: string) => {
+  const add = async (from: string, until: string) => {
+    const to = until === "00:00" ? "24:00" : until; // ending at midnight
     if (from >= to) {
       setError("End time must be after start time");
       return;

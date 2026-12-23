@@ -69,7 +69,11 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
   withCredentials: true,
+  timeout: 60_000, // long enough for a sleeping host to wake up
 });
+
+const serverError = (error: unknown) =>
+  axios.isAxiosError(error) ? error.response?.data : undefined;
 
 api.interceptors.request.use(
   (config) => {
@@ -91,8 +95,8 @@ export const authAPI = {
     try {
       const response = await api.post<AuthResponse>('/auth/signup', { username, password });
       return response.data;
-    } catch (error: any) {
-      throw error.response?.data || { message: "Can't reach the server, try again later" };
+    } catch (error) {
+      throw serverError(error) || { message: "Can't reach the server, try again later" };
     }
   },
 
@@ -100,8 +104,8 @@ export const authAPI = {
     try {
       const response = await api.post<AuthResponse>('/auth/login', { username, password });
       return response.data;
-    } catch (error: any) {
-      throw error.response?.data || { message: "Can't reach the server, try again later" };
+    } catch (error) {
+      throw serverError(error) || { message: "Can't reach the server, try again later" };
     }
   },
 
@@ -109,8 +113,8 @@ export const authAPI = {
     try {
       const response = await api.get<VerifyResponse>('/auth/verify');
       return response.data;
-    } catch (error: any) {
-      throw error.response?.data || { message: 'Verification failed' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Verification failed' };
     }
   },
 
@@ -118,8 +122,8 @@ export const authAPI = {
     try {
       const response = await api.post<LogoutResponse>('/auth/logout');
       return response.data;
-    } catch (error: any) {
-      throw error.response?.data || { message: 'Logout failed' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Logout failed' };
     }
   },
 };
@@ -130,8 +134,8 @@ export const userAPI = {
     try {
       const response = await api.get<ProfileResponse>('/user/profile');
       return response.data;
-    } catch (error: any) {
-      throw error.response?.data || { message: 'Failed to get profile' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Failed to get profile' };
     }
   },
 
@@ -139,8 +143,8 @@ export const userAPI = {
     try {
       const response = await api.put<ProfileResponse>('/user/profile', data);
       return response.data;
-    } catch (error: any) {
-      throw error.response?.data || { message: 'Failed to update profile' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Failed to update profile' };
     }
   },
 
@@ -153,54 +157,54 @@ export const userAPI = {
       
       return response.data;
 
-    } catch (error: any) {
-      throw error.response?.data || { message: 'Failed to create friend request' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Failed to create friend request' };
 
     }
   },
 
   acceptFriendRequest: async (senderUsername: string): Promise<FriendResponse> => {
     try {
-      const response = await api.patch<FriendResponse>(`/friend-requests/${senderUsername}`, { status: 'accepted' });
+      const response = await api.patch<FriendResponse>(`/friend-requests/${encodeURIComponent(senderUsername)}`, { status: 'accepted' });
       
       return response.data;
-    } catch (error: any) {
-      throw error.response?.data || { message: 'Failed to accept friend request' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Failed to accept friend request' };
 
     }
   },
   rejectFriendRequest: async (senderUsername: string): Promise<FriendResponse> => {
     try {
-      const response = await api.patch<FriendResponse>(`/friend-requests/${senderUsername}`, { status: 'rejected' });
+      const response = await api.patch<FriendResponse>(`/friend-requests/${encodeURIComponent(senderUsername)}`, { status: 'rejected' });
       return response.data;
-    } catch (error: any) {
-      throw error.response?.data || { message: 'Failed to reject friend request' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Failed to reject friend request' };
 
     }
   },
   cancelFriendRequest: async (receiverUsername: string): Promise<FriendResponse> => {
     try {
-      const response = await api.delete<FriendResponse>(`/friend-requests/${receiverUsername}`);
+      const response = await api.delete<FriendResponse>(`/friend-requests/${encodeURIComponent(receiverUsername)}`);
       return response.data;
-    } catch (error: any) {
-      throw error.response?.data || { message: 'Failed to cancel friend request' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Failed to cancel friend request' };
     }
   },
   getFriendRequests: async(): Promise<FriendRequestsResponse>=>{
     try {
       const response = await api.get<FriendRequestsResponse>(`/friend-requests`);
       return response.data;
-    } catch (error:any) {
-      throw error.response?.data || { message: 'Failed to get friend requests' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Failed to get friend requests' };
       
     }
   },
   removeFriend: async(friendUsername: string): Promise<FriendResponse>=>{
     try {
-      const response = await api.delete<FriendResponse>(`/friends/remove/${friendUsername}`);
+      const response = await api.delete<FriendResponse>(`/friends/remove/${encodeURIComponent(friendUsername)}`);
       return response.data;
-    } catch (error:any) {
-      throw error.response?.data || { message: 'Failed to remove friend' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Failed to remove friend' };
       
     }
   },
@@ -208,11 +212,8 @@ export const userAPI = {
     try {
       const response = await api.get<Friendship[]>(`/friends`);
       return response.data;
-      } catch (error:any) {
-      if (error.response?.status === 400 && error.response?.data?.message === 'No Friendships Found') {
-        return [];
-      }
-      throw error.response?.data || { message: 'Failed to get friends' };
+      } catch (error) {
+      throw serverError(error) || { message: 'Failed to get friends' };
         
       }
     }
@@ -244,8 +245,8 @@ export const freeTimeAPI = {
     try {
       const response = await api.get<FreeTimeResponse>('/free-time', { params: { year } });
       return response.data;
-    } catch (error: any) {
-      throw error.response?.data || { message: 'Failed to load free time' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Failed to load free time' };
     }
   },
 
@@ -253,8 +254,8 @@ export const freeTimeAPI = {
     try {
       const response = await api.post('/free-time', { date, start, end });
       return response.data;
-    } catch (error: any) {
-      throw error.response?.data || { message: 'Failed to add free time' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Failed to add free time' };
     }
   },
 
@@ -262,8 +263,8 @@ export const freeTimeAPI = {
     try {
       const response = await api.delete(`/free-time/${id}`);
       return response.data;
-    } catch (error: any) {
-      throw error.response?.data || { message: 'Failed to remove free time' };
+    } catch (error) {
+      throw serverError(error) || { message: 'Failed to remove free time' };
     }
   },
 };

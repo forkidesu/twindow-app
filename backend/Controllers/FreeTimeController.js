@@ -55,7 +55,8 @@ export const getFreeTime = async (req, res) => {
             friends: slots.filter((s) => s.username !== currentUsername).map(toSlot),
         });
     } catch (err) {
-        res.status(500).json({ message: "Server error", error: err.message });
+        console.error(err);
+        res.status(500).json({ message: "Server error" });
     }
 };
 
@@ -64,6 +65,9 @@ export const addFreeTime = async (req, res) => {
         const currentUsername = req.user.username;
         const { date, start, end } = req.body;
 
+        if (![date, start, end].every((value) => typeof value === "string")) {
+            return res.status(400).json({ message: "Date, start and end are required" });
+        }
         if (!date || !DATE_PATTERN.test(date) || !isRealDate(date)) {
             return res.status(400).json({ message: "Invalid date" });
         }
@@ -90,10 +94,6 @@ export const addFreeTime = async (req, res) => {
         const mergedStart = [start, ...touching.map((s) => s.start)].sort()[0];
         const mergedEnd = [end, ...touching.map((s) => s.end)].sort().at(-1);
 
-        if (touching.length > 0) {
-            await FreeTime.deleteMany({ _id: { $in: touching.map((s) => s._id) } });
-        }
-
         const slot = await FreeTime.create({
             username: currentUsername,
             date,
@@ -101,12 +101,19 @@ export const addFreeTime = async (req, res) => {
             end: mergedEnd,
         });
 
+        // only after the merged block is saved, so a failed save loses nothing
+        // shortcut: two simultaneous adds can leave overlapping blocks (the next add merges them), use a transaction if that matters
+        if (touching.length > 0) {
+            await FreeTime.deleteMany({ _id: { $in: touching.map((s) => s._id) } });
+        }
+
         return res.status(201).json({
             message: touching.length > 0 ? "Free time merged" : "Free time added",
             data: toSlot(slot),
         });
     } catch (err) {
-        res.status(500).json({ message: "Server error", error: err.message });
+        console.error(err);
+        res.status(500).json({ message: "Server error" });
     }
 };
 
@@ -126,6 +133,7 @@ export const deleteFreeTime = async (req, res) => {
         }
         return res.status(200).json({ message: "Free time removed" });
     } catch (err) {
-        res.status(500).json({ message: "Server error", error: err.message });
+        console.error(err);
+        res.status(500).json({ message: "Server error" });
     }
 };

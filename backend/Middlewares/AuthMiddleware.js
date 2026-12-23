@@ -43,9 +43,9 @@ export const verifyToken = async (req, res, next) => {
         isAuthenticated: false 
       });
     }
+    console.error(error);
     res.status(500).json({ 
-      message: "Server error during authentication",
-      error: error.message 
+      message: "Server error during authentication"
     });
   }
 };
