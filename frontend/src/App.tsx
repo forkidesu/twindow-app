@@ -35,31 +35,32 @@ function App() {
   return (
     <AuthProvider>
       <ThemeProvider>
-        <FriendContextProvider>
-          <AppBackground>
-            {" "}
-            <BrowserRouter>
-              {/* NOT Protected */}
-              <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/signup" element={<SignupPage />} />
-                {/*  Protected */}
-                <Route
-                  element={
-                    <ProtectedRoute>
+        <AppBackground>
+          {" "}
+          <BrowserRouter>
+            {/* NOT Protected */}
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+              {/*  Protected */}
+              <Route
+                element={
+                  <ProtectedRoute>
+                    {/* inside ProtectedRoute so logging out clears the friends */}
+                    <FriendContextProvider>
                       <ProtectedLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route path="/dashboard" element={<DashboardPage />} />
-                  <Route path="/profile" element={<ProfilePage />} />
-                </Route>
-                <Route path="/" element={<Navigate to="/dashboard" />} />
-                <Route path="*" element={<Navigate to="/dashboard" replace />} />
-              </Routes>
-            </BrowserRouter>
-          </AppBackground>
-        </FriendContextProvider>
+                    </FriendContextProvider>
+                  </ProtectedRoute>
+                }
+              >
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+              </Route>
+              <Route path="/" element={<Navigate to="/dashboard" />} />
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </AppBackground>
       </ThemeProvider>
     </AuthProvider>
   );

@@ -49,7 +49,7 @@ twindow-app/
 ### Requirements
 
 - Node.js 20.19+ or 22.12+
-- A MongoDB database. A free MongoDB Atlas cluster works; make sure your IP is allowed under **Network Access**.
+- A MongoDB database. A free MongoDB Atlas cluster works; make sure your IP is allowed under **Network Access**. A self-hosted one must run as a replica set, because changing a username uses a transaction.
 
 ### 1. Install
 
@@ -116,6 +116,7 @@ Then open http://localhost:5173.
 |---|---|---|
 | backend | `npm run dev` | Start the API with auto-restart (nodemon) |
 | backend | `npm start` | Start the API (production) |
+| backend | `npm test` | Run the tests |
 | frontend | `npm run dev` | Start the Vite dev server |
 | frontend | `npm run build` | Type-check and build to `frontend/dist` |
 | frontend | `npm run preview` | Serve the production build locally |
@@ -134,7 +135,7 @@ All routes are under `/api`. Every route except signup, login and logout needs a
 | POST | `/auth/logout` | Log out |
 | GET | `/auth/verify` | Check a token and return the user |
 
-Signup and login allow 10 attempts per IP every 15 minutes.
+Each IP gets 10 signups and 10 failed logins every 15 minutes.
 
 **Users**
 

@@ -47,6 +47,7 @@ const FriendsList = () => {
   };
 
   const handleRemoveFriend = async (friendUsername: string) => {
+    if (!window.confirm(`Remove ${friendUsername} from your friends?`)) return;
     try {
       await removeFriend(friendUsername);
       setActionMessage(`Removed ${friendUsername}`);

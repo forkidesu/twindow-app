@@ -22,6 +22,12 @@ const friendRequestSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// one pending request per sender and receiver
+friendRequestSchema.index(
+  { senderUsername: 1, receiverUsername: 1 },
+  { unique: true, partialFilterExpression: { status: 'pending' } }
+);
+
 const friendshipSchema = new mongoose.Schema(
   {
     firstUsername: {

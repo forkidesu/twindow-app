@@ -62,7 +62,7 @@ export default function LoginPage() {
       <div className="outline-0">
         <form className="auth-form" onSubmit={handleSubmit}>
           <input
-            type="name"
+            type="text"
             className={`inputField ${error?.field === "username" ? "invalid" : ""}`}
             aria-invalid={error?.field === "username"}
             value={user.username}
@@ -74,6 +74,8 @@ export default function LoginPage() {
               });
             }}
             placeholder="username"
+            aria-label="Username"
+            autoComplete="username"
           />
 
           <input
@@ -89,6 +91,8 @@ export default function LoginPage() {
               });
             }}
             placeholder="password"
+            aria-label="Password"
+            autoComplete="current-password"
           />
           <button type="submit" disabled={submitting}>
             {submitting ? "Logging in..." : "Login"}

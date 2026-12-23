@@ -8,6 +8,7 @@ const AddFriend = () => {
   const [errorText, setErrorText] = useState("");
   const [showemptyFieldMessage, setShowEmptyFieldMessage] = useState(false);
   const [receiverUsername, setReceiverUsername] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -21,6 +22,7 @@ const AddFriend = () => {
   };
 
   const handleCreateRequest = async () => {
+    setSubmitting(true);
     try {
       await createFriendRequest(receiverUsername.trim());
 
@@ -35,6 +37,8 @@ const AddFriend = () => {
       setShowSuccessMessage(false);
       setShowEmptyFieldMessage(false);
       setShowErrorMessage(true);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -60,11 +64,12 @@ const AddFriend = () => {
             value={receiverUsername}
             onChange={(event) => setReceiverUsername(event.target.value)}
             placeholder="username"
+            aria-label="Friend's username"
           />
 
           <p className={messageClassName}>{message}</p>
         </div>
-        <button className="friend-action-button w-fit" type="submit">
+        <button className="friend-action-button w-fit" type="submit" disabled={submitting}>
           add friend
         </button>
       </form>

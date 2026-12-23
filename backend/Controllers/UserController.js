@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import FreeTime from "../Models/FreeTimeModel.js";
 import FriendRequest, { Friendship } from "../Models/FriendModel.js";
 import User from "../Models/UserModel.js";
@@ -15,9 +16,9 @@ export const getUserProfile = async (req, res) => {
       },
     });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ 
-      message: "Error retrieving profile", 
-      error: error.message 
+      message: "Error retrieving profile"
     });
   }
 };
@@ -46,35 +47,32 @@ export const updateUserProfile = async (req, res) => {
       }
     }
 
-    // Update user
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user._id,
-      { username },
-      { new: true, runValidators: true }
-    ).select('-password');
-
-    // friends, requests and free time point at the username, so move them over too
+    // friends, requests and free time point at the username, so they move together or not at all
     if (username !== oldUsername) {
-      await Promise.all([
-        FriendRequest.updateMany({ senderUsername: oldUsername }, { senderUsername: username }),
-        FriendRequest.updateMany({ receiverUsername: oldUsername }, { receiverUsername: username }),
-        Friendship.updateMany({ firstUsername: oldUsername }, { firstUsername: username }),
-        Friendship.updateMany({ secondUsername: oldUsername }, { secondUsername: username }),
-        FreeTime.updateMany({ username: oldUsername }, { username }),
-      ]);
+      await mongoose.connection.transaction(async (session) => {
+        await User.updateOne({ _id: req.user._id }, { username }, { session });
+        await FriendRequest.updateMany({ senderUsername: oldUsername }, { senderUsername: username }, { session });
+        await FriendRequest.updateMany({ receiverUsername: oldUsername }, { receiverUsername: username }, { session });
+        await Friendship.updateMany({ firstUsername: oldUsername }, { firstUsername: username }, { session });
+        await Friendship.updateMany({ secondUsername: oldUsername }, { secondUsername: username }, { session });
+        await FreeTime.updateMany({ username: oldUsername }, { username }, { session });
+      });
     }
 
     res.status(200).json({
       message: "Profile updated successfully",
       user: {
-        id: updatedUser._id,
-        username: updatedUser.username,
+        id: req.user._id,
+        username,
       },
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ message: "Username already taken" });
+    }
+    console.error(error);
     res.status(500).json({ 
-      message: "Error updating profile", 
-      error: error.message 
+      message: "Error updating profile"
     });
   }
 };
@@ -104,9 +102,9 @@ export const checkeOnlineStatus = async (req,res)=>{
       }
 
   } catch (error) {
+    console.error(error);
     return res.status(500).json({ 
-      message: "Error updating online status", 
-      error: error.message 
+      message: "Error updating online status"
     })
 }
 }

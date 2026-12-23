@@ -67,7 +67,7 @@ export default function SignUpPage() {
       <form className="auth-form" onSubmit={handleSubmit}>
         <input
           className={`inputField ${error?.field === "username" ? "invalid" : ""}`}
-          type="name"
+          type="text"
           aria-invalid={error?.field === "username"}
           value={user.username}
           onChange={(event) => {
@@ -78,6 +78,8 @@ export default function SignUpPage() {
             });
           }}
           placeholder="username"
+          aria-label="Username"
+          autoComplete="username"
         />
 
         <input
@@ -93,6 +95,8 @@ export default function SignUpPage() {
             });
           }}
           placeholder="password"
+          aria-label="Password"
+          autoComplete="new-password"
         />
         <button className="" type="submit" disabled={submitting}>
           {submitting ? "Signing up..." : "SignUp"}

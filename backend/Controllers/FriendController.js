@@ -62,8 +62,12 @@ export const createFriendRequest = async (req, res) => {
         });
     }
     catch (err) {
-
-        res.status(500).json({ message: "Server error", error: err.message });
+        // same request sent twice at once
+        if (err.code === 11000) {
+            return res.status(400).json({ message: "Friend request already sent" });
+        }
+        console.error(err);
+        res.status(500).json({ message: "Server error" });
     }
 }
 
@@ -98,9 +102,17 @@ export const updateFriendRequest = async (req, res) => {
                 firstUsername: first,
                 secondUsername: second,
             });
-            await newFriendship.save();
+            await newFriendship.save().catch((err) => {
+                if (err.code !== 11000) throw err; // already friends
+            });
             
-            await FriendRequest.findByIdAndDelete(friendRequest._id);
+            // clears duplicates and a request in the other direction too
+            await FriendRequest.deleteMany({
+                $or: [
+                    { senderUsername, receiverUsername: currentUsername },
+                    { senderUsername: currentUsername, receiverUsername: senderUsername }
+                ]
+            });
             
             return res.status(200).json({ 
                 message: "Friend request accepted",
@@ -117,7 +129,7 @@ export const updateFriendRequest = async (req, res) => {
         
     } catch (err) {
         console.error('Update friend request error:', err);
-        res.status(500).json({ message: "Server error", error: err.message });
+        res.status(500).json({ message: "Server error" });
     }
 };
 
@@ -139,7 +151,7 @@ export const cancelFriendRequest = async (req, res) => {
         return res.status(200).json({ message: "Friend request cancelled" });
     } catch (err) {
         console.error('Cancel friend request error:', err);
-        res.status(500).json({ message: "Server error", error: err.message });
+        res.status(500).json({ message: "Server error" });
     }
 };
 
@@ -167,7 +179,7 @@ export const cancelFriendRequest = async (req, res) => {
             
         } catch (err) {
             console.error('Remove friend error:', err);
-            res.status(500).json({ message: "Server error", error: err.message });
+            res.status(500).json({ message: "Server error" });
         }
     };
 
@@ -194,7 +206,8 @@ export const getFriendRequests = async (req, res) => {
             data: requests
         });
     } catch (err) {
-        res.status(500).json({ message: "Server error", error: err.message });
+        console.error(err);
+        res.status(500).json({ message: "Server error" });
     }
 };
 
@@ -213,6 +226,7 @@ export const getFriends = async (req, res) => {
         return res.json(requests);
     }
     catch (err) {
-        res.status(500).json({ message: "Server error", error: err.message });
+        console.error(err);
+        res.status(500).json({ message: "Server error" });
     }
 }
