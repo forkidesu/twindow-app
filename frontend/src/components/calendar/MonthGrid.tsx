@@ -10,7 +10,7 @@ import {
 
 type MonthGridProps = {
   year: number;
-  month: number; // 0-11
+  month: number; // 0-11, 12 and up is next year
   settings: CalendarSettings;
   days: Map<string, DayInfo>;
   todayKey: string;

@@ -7,11 +7,16 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^(([01]\d|2[0-3]):[0-5]\d|24:00)$/;
 
 // Users can be anywhere from UTC-12 to UTC+14, so "today" depends on where they are.
-// Only reject days that are over everywhere, and years nobody is in right now.
+// Only reject days that are over everywhere, or more than 12 months ahead everywhere.
 const HOUR = 60 * 60 * 1000;
 const utcDate = (ms) => new Date(ms).toISOString().slice(0, 10);
 const earliestToday = () => utcDate(Date.now() - 12 * HOUR);
 const latestToday = () => utcDate(Date.now() + 14 * HOUR);
+const lastDay = () => {
+    const day = new Date(Date.now() + 14 * HOUR);
+    day.setUTCFullYear(day.getUTCFullYear() + 1);
+    return utcDate(day.getTime());
+};
 const allowedYears = () => [earliestToday(), latestToday()].map((d) => Number(d.slice(0, 4)));
 
 const isRealDate = (date) => {
@@ -35,7 +40,7 @@ const toSlot = (doc) => ({
     end: doc.end,
 });
 
-// My free time + my friends' free time, current year only
+// My free time + my friends' free time, from January of the given year to 12 months ahead
 export const getFreeTime = async (req, res) => {
     try {
         const currentUsername = req.user.username;
@@ -46,7 +51,7 @@ export const getFreeTime = async (req, res) => {
 
         const slots = await FreeTime.find({
             username: { $in: [currentUsername, ...friendUsernames] },
-            date: { $regex: `^${year}-` }
+            date: { $gte: `${year}-01-01`, $lte: lastDay() }
         }).sort({ date: 1, start: 1 });
 
         return res.status(200).json({
@@ -71,8 +76,8 @@ export const addFreeTime = async (req, res) => {
         if (!date || !DATE_PATTERN.test(date) || !isRealDate(date)) {
             return res.status(400).json({ message: "Invalid date" });
         }
-        if (!allowedYears().includes(Number(date.slice(0, 4)))) {
-            return res.status(400).json({ message: "You can only pick days in the current year" });
+        if (date > lastDay()) {
+            return res.status(400).json({ message: "You can only add free time up to 12 months ahead" });
         }
         if (date < earliestToday()) {
             return res.status(400).json({ message: "You can't add free time to a day that has passed" });

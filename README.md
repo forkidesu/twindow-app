@@ -7,7 +7,7 @@ Twindow is a small social calendar for finding time to hang out. You mark the da
 - **Accounts**: sign up, log in and log out. Sessions last 7 days.
 - **Friends**: send, cancel, accept and reject friend requests, and remove friends.
 - **Free time calendar**:
-  - Month view and year view, limited to the current year.
+  - Month view and year view, up to 12 months ahead.
   - Click a day to add blocks of free time, or mark the whole day. Blocks that overlap are merged automatically.
   - See which friends are free on each day, and when you're both free.
   - Only your friends can see your free time, and only you can change it.
@@ -160,9 +160,9 @@ Each IP gets 10 signups and 10 failed logins every 15 minutes.
 
 | Method | Route | Description |
 |---|---|---|
-| GET | `/free-time?year=YYYY` | Your free time and your friends' free time for the year |
+| GET | `/free-time?year=YYYY` | Your free time and your friends' free time, from January of that year to 12 months ahead |
 | POST | `/free-time` | Add a block (`date` as `YYYY-MM-DD`, `start` and `end` as `HH:mm`) |
 | DELETE | `/free-time/:id` | Remove one of your blocks |
 
-Only days in the current year that haven't passed can be added.
+Only days from today up to 12 months ahead can be added.
 

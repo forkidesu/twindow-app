@@ -36,7 +36,9 @@ const FreeTimeCalendar = () => {
   const [settings, setSettings] = useState<CalendarSettings>(() =>
     loadSettings(user?.username),
   );
+  // counted from January this year, so 12 is January next year
   const [month, setMonth] = useState(today.getMonth());
+  const lastMonth = today.getMonth() + 12;
   const [selectedKey, setSelectedKey] = useState(todayKey);
   const [showSettings, setShowSettings] = useState(false);
   const [mine, setMine] = useState<FreeTimeSlot[]>([]);
@@ -127,6 +129,10 @@ const FreeTimeCalendar = () => {
     setMine((current) => current.filter((s) => s._id !== id));
   };
 
+  const isMonthView = settings.view === "month";
+  const step = isMonthView ? 1 : 12;
+  const yearStart = month < 12 ? 0 : 12;
+
   const goToToday = () => {
     setMonth(today.getMonth());
     setSelectedKey(todayKey);
@@ -159,33 +165,27 @@ const FreeTimeCalendar = () => {
         </div>
 
         <div className="calendar-nav">
-          {settings.view === "month" ? (
-            <>
-              <button
-                type="button"
-                className="calendar-icon-button"
-                aria-label="Previous month"
-                disabled={month === 0}
-                onClick={() => setMonth((m) => Math.max(0, m - 1))}
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <h2 className="calendar-title">
-                {format(new Date(year, month, 1), "MMMM yyyy")}
-              </h2>
-              <button
-                type="button"
-                className="calendar-icon-button"
-                aria-label="Next month"
-                disabled={month === 11}
-                onClick={() => setMonth((m) => Math.min(11, m + 1))}
-              >
-                <ChevronRight size={18} />
-              </button>
-            </>
-          ) : (
-            <h2 className="calendar-title">{year}</h2>
-          )}
+          <button
+            type="button"
+            className="calendar-icon-button"
+            aria-label={`Previous ${settings.view}`}
+            disabled={month < step}
+            onClick={() => setMonth((m) => Math.max(0, m - step))}
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <h2 className="calendar-title">
+            {format(new Date(year, month, 1), isMonthView ? "MMMM yyyy" : "yyyy")}
+          </h2>
+          <button
+            type="button"
+            className="calendar-icon-button"
+            aria-label={`Next ${settings.view}`}
+            disabled={month >= (isMonthView ? lastMonth : 12)}
+            onClick={() => setMonth((m) => Math.min(lastMonth, m + step))}
+          >
+            <ChevronRight size={18} />
+          </button>
         </div>
 
         <div className="calendar-actions">
@@ -233,7 +233,7 @@ const FreeTimeCalendar = () => {
 
       <div className="calendar-body">
         <div className="calendar-main">
-          {settings.view === "month" ? (
+          {isMonthView ? (
             <MonthGrid
               year={year}
               month={month}
@@ -245,7 +245,7 @@ const FreeTimeCalendar = () => {
             />
           ) : (
             <div className="year-grid">
-              {Array.from({ length: 12 }, (_, m) => (
+              {Array.from({ length: 12 }, (_, i) => yearStart + i).map((m) => (
                 <div
                   className={`year-month ${m === today.getMonth() ? "current" : ""}`}
                   key={m}
