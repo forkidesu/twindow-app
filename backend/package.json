@@ -22,7 +22,6 @@
     "express-rate-limit": "^8.7.0",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongodb": "^6.18.0",
-    "mongoose": "^8.21.0"
+    "mongoose": "^9.13.6"
   }
 }

@@ -20,7 +20,7 @@ Twindow is a small social calendar for finding time to hang out. You mark the da
 | Part | Built with |
 |---|---|
 | Frontend | React 19, TypeScript, Vite 7, Tailwind CSS 4, React Router 7, Axios, date-fns, lucide-react |
-| Backend | Node.js, Express 5, Mongoose 8, JSON Web Tokens, bcryptjs, helmet, express-rate-limit |
+| Backend | Node.js, Express 5, Mongoose 9, JSON Web Tokens, bcryptjs, helmet, express-rate-limit |
 | Database | MongoDB (e.g. MongoDB Atlas) |
 
 ## Project structure
